@@ -10,7 +10,7 @@ RocketShip PMs spend 5+ hours a week reading feedback scattered across Jira, Not
 |---|---|
 | 01 Context | Jira, Notion, Slack, the feedback inbox and CRM account data, synced every 15 min; no private DMs, personal email or individual contact details |
 | 02 Tools | 10 read, 3 draft, 1 send (digest and urgent alerts to the PM's own Slack DM, linking to the dashboard); no writes to Jira, Notion or CRM; no customer messaging |
-| 03 Loop | 3 attempts per task, max 8 tool calls each; hands back to the PM on repeated verification failure, outage or low tagging confidence |
+| 03 Loop | Planner/Executor with fixed plans (coded steps for scheduled work, the Spec Template for specs); 3 attempts per task; hands back to the PM on repeated verification failure, outage or low tagging confidence |
 | 04 Memory | Theme list (team), PM preferences (user), summaries as source IDs (team); raw messages never persist; a human correction always wins |
 | 05 Permissions | read auto · draft auto for summaries, confirm for specs · write auto to Juno's own store only, blocked for Jira, Notion and CRM · send auto to the PM's DM only, blocked everywhere else |
 | 06 Verification | Citations resolve, counts reconcile exactly, quotes match word for word, zero personal data, urgent flags traceable to a rule, digest matches the dashboard; failures are shown, never dropped |
@@ -69,14 +69,18 @@ RocketShip PMs spend 5+ hours a week reading feedback scattered across Jira, Not
 ## 03 Loop · AI Costs & Latency
 
 - **Turn ceiling:**
-  - 3 attempts per task, each one fetch → synthesize → verify, with at most 8 tool calls per attempt (24 per task).
+  - Loop shape: Planner/Executor. Juno never writes its own plan.
+    - Scheduled work (tagging, daily summary, digest, period summaries): the plan is fixed in code as fetch → synthesize → verify, with one paginated fetch per source.
+    - Spec drafts: the Spec Template is the plan, and each section is one executor step with at most 3 evidence-search tool calls.
+  - 3 attempts per task. A failed check re-runs only the failed steps, with the failure noted.
   - Tagging one item: 1 attempt plus 1 retry.
 - **Escalation trigger:** Juno stops and DMs the PM when:
   - verification still fails after attempt 3;
   - a required source has been unreachable for more than 2 hours;
   - more than 15% of a day's items fall below 0.6 tagging confidence, in which case Juno proposes a new or merged theme for the PM to approve;
   - an item matches an escalation rule;
-  - the next step needs a confirm-tier or blocked action.
+  - the next step needs a confirm-tier or blocked action;
+  - a spec section finds no cited evidence within its 3 search calls, in which case the section is marked "No evidence found" for the PM to fill in.
 - **Latency and cost target:**
 
   | Task | Latency | Cost |
