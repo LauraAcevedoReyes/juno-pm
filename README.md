@@ -1,8 +1,8 @@
 # Juno PM, by Laura Acevedo
 
-> _(one-line pitch: what Juno does, for whom, in one sentence)_
+> _Juno reads every piece of customer feedback across Jira, Notion, Slack and email so RocketShip PMs get a daily, evidence-backed briefing of what customers need and what's urgent, without reading it all themselves._
 
-_Your name · cohort · date_
+_Laura Acevedo Reyes· ai-product-management · dec01-26-weeknights_
 
 This repo is my final project for the **AI Product Management Certification**. Each module's artifact lives in its own folder.
 
